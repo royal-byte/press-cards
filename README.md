@@ -79,13 +79,17 @@ node ~/.agents/skills/press-cards/scripts/selftest.mjs
 直接可用的渲染命令（用户自己改字后重渲也用它们）：
 
 ```bash
-node "<skill目录>/scripts/render-cards.mjs" "<cards目录>"        # 渲染全部
+node "<skill目录>/scripts/new-cards.mjs" "./cards-<slug>" editorial 10   # 脚手架：CSS + 骨架 + caption 占位
+node "<skill目录>/scripts/render-cards.mjs" "<cards目录>"        # 渲染全部（含 lint）
 node "<skill目录>/scripts/render-cards.mjs" "<cards目录>" 3 5    # 只重渲第 3、5 张
+node "<skill目录>/scripts/render-cards.mjs" "<cards目录>" --changed --sheet --thumb  # 只渲改动 + 拼版 + 360px 缩略图
 node "<skill目录>/scripts/selftest.mjs"                          # 渲染器自检
 ```
 
-- 渲染器每张输出一行 JSON（`file / verdict / issues / image`），任意失败退出码 1
-- 浏览器使用独立临时 profile 并在结束时清理，不占用用户正在用的浏览器
+- 模板在 `templates/`：七套 `cards.css` 已合并手机可读性覆盖，`templates/skeletons/` 是封面/表格/引文/收尾骨架
+- 渲染器每张输出一行 JSON（`file / verdict / issues / image`，有问题时多 `lint` 数组），任意失败退出码 1；溢出会指出是哪一块超了多少像素
+- lint 覆盖直引号、间隔点、页码重复/错位、眉题编号、字号下限、小注折行、末行孤字；默认只报告，加 `--strict` 才当门禁
+- 浏览器使用独立临时 profile 并在结束时清理，不占用用户正在用的浏览器；受限沙箱里加 `PRESS_CARDS_FLAGS="--no-sandbox --single-process"`
 
 ## 设计纪律（SKILL.md 详解）
 

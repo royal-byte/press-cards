@@ -79,13 +79,17 @@ Once installed, just ask your agent, e.g.:
 Render commands you can run directly (also what you use after hand-editing a card):
 
 ```bash
-node "<skill dir>/scripts/render-cards.mjs" "<cards dir>"        # render all
+node "<skill dir>/scripts/new-cards.mjs" "./cards-<slug>" editorial 10   # scaffold: CSS + skeletons + caption stub
+node "<skill dir>/scripts/render-cards.mjs" "<cards dir>"        # render all (with lint)
 node "<skill dir>/scripts/render-cards.mjs" "<cards dir>" 3 5    # re-render cards 3 and 5 only
+node "<skill dir>/scripts/render-cards.mjs" "<cards dir>" --changed --sheet --thumb  # stale only + contact sheet + 360px thumbs
 node "<skill dir>/scripts/selftest.mjs"                          # renderer self-test
 ```
 
-- The renderer prints one JSON line per card (`file / verdict / issues / image`); any failure exits 1
-- The browser runs in an isolated temp profile that is cleaned up afterwards — it never touches your own browser session
+- `templates/` ships the seven `cards.css` files with the mobile-readability overrides already merged, plus `templates/skeletons/` (cover / table / quote / ending)
+- The renderer prints one JSON line per card (`file / verdict / issues / image`, plus a `lint` array when it has findings); any failure exits 1, and overflow reports which block overflowed by how many pixels
+- Lint covers straight quotes in Chinese text, repeated middle dots, duplicate or mismatched page numbers, numbered kickers, font-size floors, wrapped captions, and orphan last lines; it only reports unless you pass `--strict`
+- The browser runs in an isolated temp profile that is cleaned up afterwards — it never touches your own browser session; in a restricted sandbox set `PRESS_CARDS_FLAGS="--no-sandbox --single-process"`
 
 ## Design discipline (full details in SKILL.md)
 
